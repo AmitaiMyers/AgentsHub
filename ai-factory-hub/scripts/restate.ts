@@ -1,6 +1,8 @@
 /** Runs the Restate server on localhost only, with its data inside the project. */
 import { spawn } from "node:child_process";
+import { requireSupportedPlatform } from "../src/platform.ts";
 
+requireSupportedPlatform(process.platform);
 const child = spawn("npx", ["restate-server", "--base-dir", ".hub/restate"], {
   stdio: "inherit",
   env: {

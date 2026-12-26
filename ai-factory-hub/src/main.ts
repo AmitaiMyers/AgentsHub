@@ -1,6 +1,8 @@
 import { loadConfig } from "./config.ts";
+import { requireSupportedPlatform } from "./platform.ts";
 import { startHub } from "./server.ts";
 
+requireSupportedPlatform(process.platform);
 const config = loadConfig(process.env);
 const { hub, stop } = await startHub(config);
 const waiting = hub.registry.current().connectors.filter((c) => hub.missingSetup(c).length > 0);

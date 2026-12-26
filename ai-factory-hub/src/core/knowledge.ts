@@ -66,7 +66,7 @@ export class Knowledge {
 }
 
 function parseSkill(file: string, source: string): Skill {
-  const match = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(source);
+  const match = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(source.replaceAll("\r\n", "\n")); // Windows editors save CRLF
   if (match === null) throw new HubError(400, `Skill '${file}' needs a frontmatter block with capability and version`);
   const meta = FrontmatterSchema.safeParse(parse(match[1]!));
   if (!meta.success) throw new HubError(400, `Skill '${file}': ${z.prettifyError(meta.error)}`);

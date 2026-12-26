@@ -9,7 +9,7 @@ Workflows are durable (Restate), so a restart continues where it stopped.
 
 ## Start
 
-Needs Node.js 22.18 or newer and git. Install and sign in to the vendor CLIs you want to use (`claude`, `codex`).
+Runs on Linux, macOS, and Windows through WSL ([see below](#windows)). Needs Node.js 22.18 or newer and git. Install and sign in to the vendor CLIs you want to use (`claude`, `codex`).
 
 ```bash
 npm ci
@@ -37,6 +37,35 @@ npm run vault -- set OPENAI_API_KEY
 ```
 
 A code run needs at least two ready connectors from different vendors: one builds, the other reviews.
+
+### Windows
+
+Restate has no Windows build, so run everything inside WSL. In PowerShell as administrator:
+
+```powershell
+wsl --install -d Ubuntu
+```
+
+Restart if asked, open **Ubuntu** from the Start menu, and install Node.js and the vendor CLIs there. The versions
+installed on Windows do not count:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
+```
+
+Close and reopen Ubuntu, then:
+
+```bash
+nvm install 22
+```
+
+```bash
+npm install -g @anthropic-ai/claude-code @openai/codex
+```
+
+Run `claude` and `codex login` once each to sign in. Clone the repository inside Ubuntu (for example in `~`, not
+under `/mnt/c`) and follow the steps above. The dashboard opens in your normal Windows browser. A repository on
+drive C is `/mnt/c/...` in the **Repository folder** field.
 
 ## How it fits together
 

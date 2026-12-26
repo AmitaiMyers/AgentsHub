@@ -1,13 +1,15 @@
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { expect, test } from "vitest";
 import { buildPolicy, evaluateGuardrailHook } from "../../src/core/guardrail.ts";
+import { Knowledge } from "../../src/core/knowledge.ts";
 import { parseManifest, Registry, type Manifest } from "../../src/core/registry.ts";
 import { rankConnectors, type RouteRequest } from "../../src/core/router.ts";
 import { Store } from "../../src/core/store.ts";
 import { Vault } from "../../src/core/vault.ts";
+import { requireSupportedPlatform } from "../../src/platform.ts";
 
 const PROJECT = resolve(import.meta.dirname, "../..");
 const temp = () => mkdtempSync(join(tmpdir(), "hub-unit-"));
@@ -155,4 +157,19 @@ test("artifacts, verdicts and the audit ledger cannot be changed or deleted", ()
     expect(() => store["db"].exec(`DELETE FROM ${table}`)).toThrow("append-only");
     expect(() => store["db"].exec(`UPDATE ${table} SET rowid = rowid`)).toThrow("append-only");
   }
+});
+
+// --- Windows ---
+
+test("skills saved with Windows line endings still load", () => {
+  const root = temp();
+  for (const name of ["HUB.md", "skills", "kb"]) cpSync(join(PROJECT, name), join(root, name), { recursive: true });
+  const file = join(root, "skills", "critic_v2.md");
+  writeFileSync(file, readFileSync(file, "utf8").replaceAll("\n", "\r\n"));
+  expect(new Knowledge(root).skillFor("cross_model_critic")).toMatchObject({ file: "critic_v2.md", version: 2 });
+});
+
+test("Windows is refused with a pointer to WSL", () => {
+  expect(() => requireSupportedPlatform("win32")).toThrow("WSL");
+  expect(() => requireSupportedPlatform("linux")).not.toThrow();
 });
