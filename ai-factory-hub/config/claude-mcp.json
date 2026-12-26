@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "hub": { "type": "http", "url": "${HUB_MCP_URL}", "headers": { "Authorization": "Bearer ${HUB_MCP_TOKEN}" } }
+  }
+}

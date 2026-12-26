@@ -1,0 +1,10 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [{ "type": "command", "command": "node --no-warnings \"$HUB_ROOT/src/hooks/claude-pre-tool-use.ts\"" }]
+      }
+    ]
+  }
+}
